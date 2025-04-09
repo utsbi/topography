@@ -6,6 +6,7 @@ from typing import List, Tuple
 import googlemaps
 import pyproj
 from dotenv import load_dotenv
+from googlemaps.elevation import elevation
 
 load_dotenv()
 client = googlemaps.Client(key=os.getenv("GOOGLE_MAPS_API_KEY"))
@@ -29,7 +30,7 @@ def interpolate_coords(
                          Must be a positive integer.
 
     Returns:
-        A list of (longitude, latitude) tuples representing the coordinates
+        A list of (latitude, longitude) tuples representing the coordinates
         along the path, including the start and end points. Returns just the
         start and end point if interval is non-positive or larger than the
         total distance. Returns just the start point if start and end are identical.
@@ -39,9 +40,9 @@ def interpolate_coords(
         print("Warning: Interval must be positive. Returning start and end points.")
         # Return start and end, handling potential identical points
         if math.isclose(lon1, lon2) and math.isclose(lat1, lat2):
-            return [(lon1, lat1)]
+            return [(lat1, lon1)]
         else:
-            return [(lon1, lat1), (lon2, lat2)]
+            return [(lat1, lon1), (lat2, lon2)]
 
     # Define the geodetic calculator using the WGS84 ellipsoid
     geod = pyproj.Geod(ellps="WGS84")
@@ -54,12 +55,12 @@ def interpolate_coords(
 
     # Handle cases where points are identical or interval is too large
     if total_distance_meters == 0:
-        return [(lon1, lat1)]
+        return [(lat1, lon1)]
     if interval_meters >= total_distance_meters:
-        return [(lon1, lat1), (lon2, lat2)]
+        return [(lat1, lon1), (lat2, lon2)]
 
     # List to store the resulting coordinates
-    result_coords = [(lon1, lat1)]  # Start with the initial point
+    result_coords = [(lat1, lon1)]  # Start with the initial point
 
     # Calculate intermediate points
     current_distance = interval_meters
@@ -69,36 +70,98 @@ def interpolate_coords(
         lon_intermediate, lat_intermediate, _ = geod.fwd(
             lon1, lat1, az12, current_distance
         )
-        result_coords.append((lon_intermediate, lat_intermediate))
+        result_coords.append((lat_intermediate, lon_intermediate))
         current_distance += interval_meters
 
     # Always add the final destination point to ensure it's included
-    result_coords.append((lon2, lat2))
+    result_coords.append((lat2, lon2))
 
     return result_coords
 
 
+def generate_grid_inside_quadrilateral(
+    corners: List[Tuple[float, float]], spacing_meters: int = 1
+) -> List[Tuple[float, float]]:
+    """
+    Generate a grid of points inside a quadrilateral defined by four corners.
+
+    Args:
+        corners: List of four (latitude, longitude) tuples defining the corners.
+        spacing_meters: Distance between adjacent points in the grid in meters.
+
+    Returns:
+        A list of (latitude, longitude) tuples representing all points in the grid.
+    """
+    # Define the geodetic calculator using the WGS84 ellipsoid
+    geod = pyproj.Geod(ellps="WGS84")
+
+    # Extract corners
+    corner1, corner2, corner3, corner4 = corners
+
+    # Create points along each pair of opposite sides
+    grid_points = []
+
+    # Number of divisions - get approximate width of quadrilateral
+    _, _, width = geod.inv(corner1[1], corner1[0], corner2[1], corner2[0])
+    _, _, height = geod.inv(corner2[1], corner2[0], corner3[1], corner3[0])
+
+    # Calculate number of horizontal and vertical divisions
+    num_horizontal = max(2, int(width / spacing_meters))
+    num_vertical = max(2, int(height / spacing_meters))
+
+    # For each horizontal slice
+    for i in range(num_vertical + 1):
+        # Calculate points on left and right sides at the same relative position
+        ratio = i / num_vertical
+
+        # Interpolate on west side (corner4 to corner1)
+        west_lat = corner4[0] + ratio * (corner1[0] - corner4[0])
+        west_lon = corner4[1] + ratio * (corner1[1] - corner4[1])
+
+        # Interpolate on east side (corner3 to corner2)
+        east_lat = corner3[0] + ratio * (corner2[0] - corner3[0])
+        east_lon = corner3[1] + ratio * (corner2[1] - corner3[1])
+
+        # Create horizontal line between these two points
+        line_points = interpolate_coords(
+            west_lon, west_lat, east_lon, east_lat, spacing_meters
+        )
+        grid_points.extend(line_points)
+
+    return grid_points
+
+
 def main() -> None:
-    corner1 = (30.7148376, -95.3579872)
-    corner2 = (30.7119295, -95.3568189)
-    corner3 = (30.7108213, -95.3582511)
-    corner4 = (30.7131489, -95.3601704)
-    tgt = (30.71183333, -95.35805556)
-    # elevation = client.elevation(tgt)
-    north = interpolate_coords(corner1[1], corner1[0], corner2[1], corner2[0], 1)
-    east = interpolate_coords(corner2[1], corner2[0], corner3[1], corner3[0], 1)
-    south = interpolate_coords(corner3[1], corner3[0], corner4[1], corner4[0], 1)
-    west = interpolate_coords(corner4[1], corner4[0], corner1[1], corner1[0], 1)
+    # Define corners in (lat, lon) format
+    corner1 = (30.7148376, -95.3579872)  # Northwest
+    corner2 = (30.7119295, -95.3568189)  # Northeast
+    corner3 = (30.7108213, -95.3582511)  # Southeast
+    corner4 = (30.7131489, -95.3601704)  # Southwest
 
-    data = []
+    corners = [corner1, corner2, corner3, corner4]
 
-    for coord in north:
-        temp = (coord[1], coord[0])
-        print(client.elevation(temp))
-        data.append(temp)
+    # Generate a grid of points inside the quadrilateral with 1-meter spacing
+    all_coords = generate_grid_inside_quadrilateral(corners, spacing_meters=1)
 
-    with open("project2.json", "w") as f:
-        json.dump(data, f, indent=4)
+    # Load existing results
+    try:
+        with open("project2_data.json", "r") as f:
+            results = json.load(f)
+    except Exception:
+        results = []
+
+    # Process in chunks to respect API limits
+    for i in range(0, len(all_coords), 500):
+        chunk = all_coords[i : i + 500]
+        elevation_data = elevation(client, chunk)
+        results = results + elevation_data
+        print(
+            f"Processed points {i} to {min(i + 500, len(all_coords))} of {len(all_coords)}"
+        )
+
+    # Save results
+    with open("project2_data.json", "w") as f:
+        json.dump(results, f, indent=4)
 
 
 if __name__ == "__main__":
