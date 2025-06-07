@@ -117,7 +117,7 @@ def convert_json_to_obj_triangulated(
 
             # Optional: OBJ file header comments
             f.write(f"# OBJ file generated from {json_filepath}\n")
-            f.write(f"# Triangulated using scipy.spatial.Delaunay\n")
+            f.write("# Triangulated using scipy.spatial.Delaunay\n")
             f.write(f"# Total vertices: {len(np_vertices_3d)}\n")
             f.write(f"# Total faces (triangles): {len(tri.simplices)}\n")
             f.write(f"# XY Scale Factor: {xy_scale_factor}\n")

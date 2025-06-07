@@ -105,8 +105,7 @@ def generate_grid_inside_quadrilateral(
     _, _, width = geod.inv(corner1[1], corner1[0], corner2[1], corner2[0])
     _, _, height = geod.inv(corner2[1], corner2[0], corner3[1], corner3[0])
 
-    # Calculate number of horizontal and vertical divisions
-    num_horizontal = max(2, int(width / spacing_meters))
+    # Calculate number of vertical divisions
     num_vertical = max(2, int(height / spacing_meters))
 
     # For each horizontal slice

@@ -1,19 +1,19 @@
 import json
+from typing import cast, List
 import matplotlib.pyplot as plt
 import numpy as np
 from mpl_toolkits.mplot3d import Axes3D
-from matplotlib import cm
 
 
-def visualize_topography():
+def visualize_topography() -> None:
     # Load the JSON data
     with open("jester.json", "r") as f:
         data = json.load(f)
 
     # Extract coordinates and elevations
-    lats = []
-    lngs = []
-    elevations = []
+    lats: List[float] = []
+    lngs: List[float] = []
+    elevations: List[float] = []
 
     for point in data:
         if "location" in point and "elevation" in point:
@@ -24,16 +24,24 @@ def visualize_topography():
 
     # Create the 3D plot with larger figure size for better spread
     fig = plt.figure(figsize=(24, 20))
-    ax = fig.add_subplot(111, projection="3d")
+    ax = cast(Axes3D, fig.add_subplot(111, projection="3d"))
 
     # Set the axis limits to spread out the points more
-    ax.set_box_aspect(
-        [20, 20, 2]
-    )  # Increased x and y spread while keeping z more compact
+    try:
+        # Use tuple instead of list for set_box_aspect
+        ax.set_box_aspect((20.0, 20.0, 2.0))
+    except (AttributeError, TypeError):
+        # Fallback for older matplotlib versions
+        pass
 
+    # Convert to numpy arrays for proper 3D plotting
+    lngs_arr = np.array(lngs)
+    lats_arr = np.array(lats)
+    elevations_arr = np.array(elevations)
+    
     # Plot the actual data points as a scatter plot
     scatter = ax.scatter(
-        lngs, lats, elevations, c=elevations, cmap=cm.terrain, marker="o", s=10
+        lngs_arr, lats_arr, elevations_arr, c=elevations_arr, cmap="viridis", marker="o", s=10  # type: ignore
     )
 
     # Add a color bar
