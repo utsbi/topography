@@ -167,8 +167,8 @@ def convert_json_to_obj_triangulated(
 
 
 # --- Configuration ---
-INPUT_JSON_FILE = "project2_data.json"  # <--- CHANGE THIS to your JSON file path
-OUTPUT_OBJ_FILE = "output_mesh_triangulated.obj"  # <--- CHANGE THIS
+INPUT_JSON_FILE = "jester.json"  # <--- CHANGE THIS to your JSON file path
+OUTPUT_OBJ_FILE = "jester.obj"  # <--- CHANGE THIS
 # Adjust this scale factor based on your data's lat/lon range vs elevation range
 XY_COORDINATE_SCALE = 50000.0  # <--- ADJUST THIS SCALE FACTOR AS NEEDED
 

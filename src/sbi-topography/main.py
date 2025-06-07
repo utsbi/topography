@@ -132,20 +132,30 @@ def generate_grid_inside_quadrilateral(
 
 
 def main() -> None:
+    TARGET_FILE = "jester.json"
+
     # Define corners in (lat, lon) format
-    corner1 = (30.7148376, -95.3579872)  # Northwest
-    corner2 = (30.7119295, -95.3568189)  # Northeast
-    corner3 = (30.7108213, -95.3582511)  # Southeast
-    corner4 = (30.7131489, -95.3601704)  # Southwest
+
+    # Project 2 site
+    # corner1 = (30.7148376, -95.3579872)  # Northwest
+    # corner2 = (30.7119295, -95.3568189)  # Northeast
+    # corner3 = (30.7108213, -95.3582511)  # Southeast
+    # corner4 = (30.7131489, -95.3601704)  # Southwest
+
+    # Jester
+    corner1 = (30.283463, -97.737425)  # Northwest
+    corner2 = (30.283217, -97.734023)  # Northeast
+    corner3 = (30.281408, -97.734316)  # Southeast
+    corner4 = (30.281661, -97.737586)  # Southwest
 
     corners = [corner1, corner2, corner3, corner4]
 
     # Generate a grid of points inside the quadrilateral with 1-meter spacing
-    all_coords = generate_grid_inside_quadrilateral(corners, spacing_meters=1)
+    all_coords = generate_grid_inside_quadrilateral(corners)
 
     # Load existing results
     try:
-        with open("project2_data.json", "r") as f:
+        with open(TARGET_FILE, "r") as f:
             results = json.load(f)
     except Exception:
         results = []
@@ -160,7 +170,7 @@ def main() -> None:
         )
 
     # Save results
-    with open("project2_data.json", "w") as f:
+    with open(TARGET_FILE, "w") as f:
         json.dump(results, f, indent=4)
 
 

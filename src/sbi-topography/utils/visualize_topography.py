@@ -7,7 +7,7 @@ from matplotlib import cm
 
 def visualize_topography():
     # Load the JSON data
-    with open("project2_data.json", "r") as f:
+    with open("jester.json", "r") as f:
         data = json.load(f)
 
     # Extract coordinates and elevations
