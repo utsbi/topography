@@ -11,4 +11,3 @@ wheels/
 
 .env
 .ruff_cache/
-data/
