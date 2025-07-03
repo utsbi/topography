@@ -1,12 +1,12 @@
 import json
 import math
 import os
-from typing import List, Tuple
 
 import googlemaps
 import pyproj
 from dotenv import load_dotenv
 from googlemaps.elevation import elevation
+from lat_lon_parser import parse
 
 load_dotenv()
 client = googlemaps.Client(key=os.getenv("GOOGLE_MAPS_API_KEY"))
@@ -14,7 +14,7 @@ client = googlemaps.Client(key=os.getenv("GOOGLE_MAPS_API_KEY"))
 
 def interpolate_coords(
     lon1: float, lat1: float, lon2: float, lat2: float, interval_meters: int
-) -> List[Tuple[float, float]]:
+) -> list[tuple[float, float]]:
     """
     Calculates intermediate coordinates along a great-circle path between two points
     at a specified interval in meters.
@@ -80,8 +80,8 @@ def interpolate_coords(
 
 
 def generate_grid_inside_quadrilateral(
-    corners: List[Tuple[float, float]], spacing_meters: int = 1
-) -> List[Tuple[float, float]]:
+    corners: list[tuple[float, float]], spacing_meters: int = 1
+) -> list[tuple[float, float]]:
     """
     Generate a grid of points inside a quadrilateral defined by four corners.
 
@@ -130,8 +130,13 @@ def generate_grid_inside_quadrilateral(
     return grid_points
 
 
+def dms_to_dec(dms: str) -> tuple[float, float]:
+    left, right = dms.split(" ")
+    return (parse(left), parse(right))
+
+
 def main() -> None:
-    TARGET_FILE = "jester.json"
+    TARGET_FILE = "data/elevation/project3.json"
 
     # Define corners in (lat, lon) format
 
@@ -142,10 +147,16 @@ def main() -> None:
     # corner4 = (30.7131489, -95.3601704)  # Southwest
 
     # Jester
-    corner1 = (30.283463, -97.737425)  # Northwest
-    corner2 = (30.283217, -97.734023)  # Northeast
-    corner3 = (30.281408, -97.734316)  # Southeast
-    corner4 = (30.281661, -97.737586)  # Southwest
+    # corner1 = (30.283463, -97.737425)  # Northwest
+    # corner2 = (30.283217, -97.734023)  # Northeast
+    # corner3 = (30.281408, -97.734316)  # Southeast
+    # corner4 = (30.281661, -97.737586)  # Southwest
+
+    corner1 = dms_to_dec("""29°28'17"N 95°28'57"W""")
+    corner2 = dms_to_dec("""29°28'21"N 95°28'59"W""")
+    corner3 = dms_to_dec("""29°28'22"N 95°28'53"W""")
+    # corner4 = dms_to_dec("""29°28'20"N 95°28'51"W""")
+    corner4 = dms_to_dec("""29°28'19"N 95°28'51"W""")
 
     corners = [corner1, corner2, corner3, corner4]
 

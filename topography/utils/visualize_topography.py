@@ -7,7 +7,7 @@ from mpl_toolkits.mplot3d import Axes3D
 
 def visualize_topography() -> None:
     # Load the JSON data
-    with open("jester.json", "r") as f:
+    with open("data/elevation/project3.json", "r") as f:
         data = json.load(f)
 
     # Extract coordinates and elevations
@@ -38,10 +38,16 @@ def visualize_topography() -> None:
     lngs_arr = np.array(lngs)
     lats_arr = np.array(lats)
     elevations_arr = np.array(elevations)
-    
+
     # Plot the actual data points as a scatter plot
     scatter = ax.scatter(
-        lngs_arr, lats_arr, elevations_arr, c=elevations_arr, cmap="viridis", marker="o", s=10  # type: ignore
+        lngs_arr,
+        lats_arr,
+        elevations_arr,
+        c=elevations_arr,
+        cmap="viridis",
+        marker="o",
+        s=10,  # type: ignore
     )
 
     # Add a color bar
