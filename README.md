@@ -16,6 +16,7 @@ A Python tool for generating 3D topographical models from Google Maps Elevation 
    - Windows: `.venv\Scripts\activate`
    - Unix/MacOS: `source .venv/bin/activate`
 4. Create a `.env` file and add your Google Maps API key:
+
    ```
    GOOGLE_MAPS_API_KEY=your_api_key_here
    ```
@@ -26,13 +27,13 @@ A Python tool for generating 3D topographical models from Google Maps Elevation 
 2. Run the main script to collect elevation data:
 
    ```bash
-   uv run main.py
+   uv run topography/main.py
    ```
 
 3. Generate 3D models:
 
    ```bash
-   uv run src/json_to_obj.py
+   uv run topography/utils/json_to_obj.py
    ```
 
    (Make sure to change the input file name)
@@ -40,7 +41,7 @@ A Python tool for generating 3D topographical models from Google Maps Elevation 
 4. Visualize the data:
 
    ```bash
-   uv run src/visualize_topography.py
+   uv run topography/utils/visualize_topography.py
    ```
 
    (Make sure to change the input file name)
