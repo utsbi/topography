@@ -167,7 +167,9 @@ def convert_json_to_obj_triangulated(
 
 
 # --- Configuration ---
-INPUT_JSON_FILE = "/home/wavefire/development/topography/data/elevation/project3.json"  # <--- CHANGE THIS to your JSON file path
+INPUT_JSON_FILE = (
+    "/data/elevation/project3.json"  # <--- CHANGE THIS to your JSON file path
+)
 OUTPUT_OBJ_FILE = "project3.obj"  # <--- CHANGE THIS
 # Adjust this scale factor based on your data's lat/lon range vs elevation range
 XY_COORDINATE_SCALE = 50000.0  # <--- ADJUST THIS SCALE FACTOR AS NEEDED
