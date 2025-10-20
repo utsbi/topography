@@ -168,7 +168,7 @@ def convert_json_to_obj_triangulated(
 
 # --- Configuration ---
 INPUT_JSON_FILE = (
-    "/data/elevation/project3.json"  # <--- CHANGE THIS to your JSON file path
+    "data/elevation/project3.json"  # <--- CHANGE THIS to your JSON file path
 )
 OUTPUT_OBJ_FILE = "project3.obj"  # <--- CHANGE THIS
 # Adjust this scale factor based on your data's lat/lon range vs elevation range
